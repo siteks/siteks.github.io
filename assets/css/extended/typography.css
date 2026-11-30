@@ -1,0 +1,4 @@
+/* Body text of a post. The theme default is 18px, inherited from body. */
+.post-content {
+    font-size: 16px;
+}

@@ -1,8 +1,31 @@
 baseURL = 'https://siteks.github.io/'
-languageCode = 'en-us'
+locale = 'en-us'
 title = 'Retrofuture Fab'
 theme = 'PaperMod'
 
 [params]
   comments = true
+  defaultTheme = 'auto'
+  ShowReadingTime = true
 
+  # Intro block shown above the post list on the home page
+  [params.homeInfoParams]
+    Title = 'Retrofuture Fab'
+    Content = 'Placeholder intro: a line or two about what this blog covers.'
+
+[[menu.main]]
+  name = 'Posts'
+  url = '/posts/'
+  weight = 10
+[[menu.main]]
+  name = 'Tags'
+  url = '/tags/'
+  weight = 20
+
+[module]
+  [[module.mounts]]
+    source = 'static'
+    target = 'static'
+  [[module.mounts]]
+    source = 'images'
+    target = 'static/images'
