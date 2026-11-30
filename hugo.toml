@@ -1,0 +1,8 @@
+baseURL = 'https://siteks.github.io/'
+languageCode = 'en-us'
+title = 'Retrofuture Fab'
+theme = 'PaperMod'
+
+[params]
+  comments = true
+
