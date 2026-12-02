@@ -1,6 +1,6 @@
 +++
 date = '2026-11-30T19:36:09Z'
-draft = true
+draft = false
 title = 'Characterising core memory'
 +++
 
@@ -15,7 +15,7 @@ the work of Ben North and Oliver Nash, [link](https://corememoryshield.com/).
 I even made a 128 bit trial piece, but never did anything with it as
 life intervened.
 
-But now, I've got the time to play with this idea again; build some 
+But now I've got the time to play with this idea again; build some 
 core memory, make a custom TTL processor to talk to it, and have fun
 with it. 
 
@@ -35,7 +35,7 @@ in the wires threading it. We can then tell what the state of the core
 was before the selection. If we try and magnetise in the '1' direction
 and there is a detected flip, the value of that bit was '0', if not, it
 was already '1'. This is a *destructive read*, so core memory systems
-always have a second phase to access, when the now known previous value
+always have a second phase to an access cycle, when the now known previous value
 is written back by driving the X and Y lines the correct direction. So:
 
 1. Drive X and Y to select core
@@ -45,7 +45,8 @@ is written back by driving the X and Y lines the correct direction. So:
 This means the memory *always* does read-modify-write, which has implications
 for processor architectures designed to use core. 
 
-The cores I have are 1.25mm OD, 0.50mm ID, 0.375mm cross section.
+The cores I have are 1.25mm OD, 0.50mm ID, 0.375mm cross section, but I've never
+measured their electrical characteristics.
 
 ## Characterisation
 We cannot design a plane and associated drive electronics without
@@ -81,7 +82,7 @@ and tie the output pair bases together.
 
 Next, automation. I have a DHO914S scope. Its quite nice, has an integrated 
 arbitrary waveform generator, and full SCPI controllability over ethernet.
-Not that keep on the UI, too many touchscreen gestures to get to basic
+Not that keen on the UI, too many touchscreen gestures to get to basic
 functions, but the functionality itself is great. I asked CC to characterise 
 a core which I'd threaded onto the board (you can just about see it above) with
 drive and sense wires. It proposed a campaign, but found that the arbitrary
@@ -102,7 +103,9 @@ Run time about 15 minutes per core.
   | Half-select disturb | Signal from a stored one after 1, 4 and 16 opposing half-current pulses, and from a stored zero after the same number of half-current pulses the other way, at ten full-select currents from 0.40 to 0.80 A |
   | Slow loop | A single 80 µs bipolar triangle at four peak currents, with the sense voltage integrated into a flux loop |
 
-
+**Individual core g:**
+{{< figure src="/images/core_g_suite.png" width="800" align="center">}}
+**Major stats over all measured cores:**
 {{< figure src="/images/compare_core_a_to_g.png" width="800" align="center">}}
 
 | | `a` | `b` | `c` | `d` | `e` | `f` | `g` |
@@ -147,51 +150,75 @@ The switching threshold of a core is dependent on the temperature, with lower
 currents needed at higher temps. This is compensated by either adjusting the 
 overall current to match, or temperature stabilising the cores. 
 
+To measure this, I made a very simple oven; a small cartridge heater taped to
+the board, with a K-type thermocouple nearby, all covered with a little cardboard
+enclosure. No active control, just drove the heater direct from a PSU in 0.5V increments
+and let the temp stabilise before taking readings.
 
-sdvbd
+Setting this up meant I realised all the earlier measurements were assumed made 
+at room temperature, about 25C, but with no heating the 
+thermocouple measured about 36C, due to the warmth
+of the board itself, with a quescent power dissipation of 700mW. With a fan blowing over 
+the board and the enclosure removed, the temperature dropped to 32C.
 
-To measure this, I made a very simple oven; a small cartaa
+{{< figure src="/images/oven.jpg" width="400" align="center">}}
 
-## Operating point
-Using a half-select current of 0.25A is conservative, at 17% below the weakest 
-cores disturb limit of 0.3mnnv0A.
+Pretty clean data, given how crude the setup is.
 
+{{< figure src="/images/tempco_knee.png" width="800" align="center">}}
 
-fdjhbdfkjhdf ,v
+A temperature coefficient of **0.77%/C**.
 
-o
-mnb mhvmb m
-jhbjhv
-
-
-
-jhvkv
-
-
-
-
+The core g threshold current is around 300mA at a temp of about 35C, which fits with the
+detailed individual plot of half-select disturb above.
 
 
 
-jgvkhv
+### Operating point
+With the assumption that all earlier measurements were made at 35C, a half-select
+current of 0.25A is fairly conservative, at 17% below the weakest cores disturb limit
+of 0.30A. A 2us pulse, needed to get full flux,
+also sets the cycle time for the memory. Assuming activation of X, allow for settle 
+of sense amps of 1us, then Y held for 2us and sense capture,
+followed by deselect, change dir, reselect, say 1.5us, then by a write/restore of 2us
+activating X and Y together, then recovery, we're looking at about an 8us cycle time, 
+125kHz.
+
+Quite a steep temperature compensation curve though, and compensating at a single 
+meaurement assumes that cores are all at the same temperature, not necessarily 
+true at all. What about self-heating with a fast toggling core? Can that move 
+the temp much? At worst case the toggling of one core could reach 250kHz. The flux 
+swing in a magnetised core is about 40nV.s, energy is current times flux, so to flip at 500mA, 
+thats 40e-9 * 500e-3 = 20nJ. At 250kHz, 
+thats a power of 5mW. A rise of 10C would imply a thermal resistance to ambient 
+of 2000C/W, and a shift of the knee threshold of about 8%, eating a lot of margin.
+What is the actual thermal resistance? We can measure this with the rig too.
+
+By running fast reversals and gradually decreasing pulse amplitude, we
+will find the place where flips stop happening, the knee current, using the core itself
+as a thermometer calibrated against the earlier measured values. I got Claude Code to
+run a campaign to measure the thermal resistance in still air, and with a fan blowing
+over the core. 
+
+**Fan on against fan off**
+
+| | Rise from switching | Core power | Core to surroundings |
+|---|---|---|---|
+| Still air | 6.5 °C | 8.6 mW | about 750 °C per watt |
+| Fan over the core | 3.6 °C | 9.2 mW | about 400 °C per watt |
+
+This is much less than expected from a core in air alone, and implies conduction 
+along the wires. The switching on this run is more aggressive than the operating point, 
+our 5mW worst case with these thermal resistances will produce a 3.8C core 
+temperature rise, enough to move the knee
+current by 3%, leaving plenty of margin even without forced cooling.
 
 
 
-
-nvjnv
-o
-
-
-
-
-
-
-
-
-bkjk
-
-
-mjhvm
-
-mnmh
+## Conclusion
+Running this has been a lot of fun, and it looks like a pretty good basis to
+design an actual memory plane. Of course, the next issue is how to make a reasonable 
+amount of memory in a reasonable time. For a small computer that can do interesting 
+things, we want, say 2kbytes, but thats 16384 cores to thread! Better work out
+some labour-saving methods..
 
