@@ -1,0 +1,10 @@
+{{- /* PaperMod's image hook, with the URL resolved (and large images resized) by image-src.html. */ -}}
+{{- $src := partial "image-src.html" (dict "src" .Destination "page" .PageInner) -}}
+{{- $attributes := merge .Attributes (dict "alt" .Text "src" $src "title" (.Title | transform.HTMLEscape) "loading" "lazy") -}}
+<img
+  {{- range $k, $v := $attributes -}}
+    {{- if $v -}}
+      {{- printf " %s=%q" $k $v | safeHTMLAttr -}}
+    {{- end -}}
+  {{- end -}}>
+{{- /**/ -}}

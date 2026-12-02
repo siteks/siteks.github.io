@@ -22,7 +22,8 @@ The Hugo version is pinned in the workflow (`HUGO_VERSION`). Keep it in step wit
 
 - `hugo.toml`: all site configuration, including PaperMod options under `[params]` and the top menu under `[[menu.main]]`
 - `content/posts/*.md`: posts, with TOML front matter (`+++`)
-- `images/`: post images. Mounted as `static/images` in `hugo.toml`, so reference them as `/images/name.jpg`
+- `images/`: post images, shared across posts. Mounted as `assets/images` in `hugo.toml`; reference them as `/images/name.jpg`, in Markdown image syntax or the `figure` shortcode. Raw `<img>` tags and CSS cannot reach them, because only referenced images are published
+- `layouts/_partials/image-src.html`: resolves image references and scales anything wider than `params.imageMaxWidth` (default 1440px) at build time. Used by the overridden image hook (`layouts/_markup/render-image.html`) and `figure` shortcode (`layouts/_shortcodes/figure.html`), which are otherwise copies of PaperMod's
 - `themes/PaperMod`: git submodule. Never edit it. To change a template, copy the file to the same path under `layouts/` and edit the copy; for CSS, add `assets/css/extended/*.css`
 - `public/`, `resources/`: build output, gitignored
 

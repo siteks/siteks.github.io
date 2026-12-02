@@ -22,10 +22,12 @@ theme = 'PaperMod'
   url = '/tags/'
   weight = 20
 
+# images/ is mounted as assets (not static) so Hugo can resize large images
+# at build time. Posts still refer to them as /images/name.jpg.
 [module]
   [[module.mounts]]
-    source = 'static'
-    target = 'static'
+    source = 'assets'
+    target = 'assets'
   [[module.mounts]]
     source = 'images'
-    target = 'static/images'
+    target = 'assets/images'

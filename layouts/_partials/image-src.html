@@ -1,0 +1,32 @@
+{{- /*
+  Resolve an image reference to the URL that should be served.
+
+  Takes (dict "src" <string> "page" <Page>) and returns a URL string.
+  A local image found beside the page or under assets/ (which includes the
+  repo's images/ folder, mounted as assets/images in hugo.toml) is published
+  as a resource, and scaled down first if it is wider than
+  params.imageMaxWidth (default 1440px). Anything else, such as an external
+  URL, is returned unchanged.
+*/ -}}
+{{- $src := .src -}}
+{{- $max := int (default 1440 site.Params.imageMaxWidth) -}}
+{{- $u := urls.Parse .src -}}
+{{- if not $u.IsAbs -}}
+  {{- $path := $u.Path | strings.TrimPrefix "./" | strings.TrimPrefix "/" -}}
+  {{- with or (.page.Resources.Get $path) (resources.Get $path) -}}
+    {{- $img := . -}}
+    {{- if in (slice "jpeg" "png" "webp") .MediaType.SubType -}}
+      {{- if gt .Width $max -}}
+        {{- $img = .Resize (printf "%dx" $max) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $src = $img.RelPermalink -}}
+    {{- with $u.RawQuery -}}
+      {{- $src = printf "%s?%s" $src . -}}
+    {{- end -}}
+    {{- with $u.Fragment -}}
+      {{- $src = printf "%s#%s" $src . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $src -}}
