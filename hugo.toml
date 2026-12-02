@@ -11,7 +11,7 @@ theme = 'PaperMod'
   # Intro block shown above the post list on the home page
   [params.homeInfoParams]
     Title = 'Retrofuture Fab'
-    Content = 'Placeholder intro: a line or two about what this blog covers.'
+    Content = 'Making an old-tech computer and other fun things.'
 
 [[menu.main]]
   name = 'Posts'

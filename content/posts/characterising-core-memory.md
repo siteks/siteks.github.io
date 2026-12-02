@@ -105,6 +105,7 @@ Run time about 15 minutes per core.
 
 **Individual core g:**
 {{< figure src="/images/core_g_suite.png" width="800" align="center">}}
+
 **Major stats over all measured cores:**
 {{< figure src="/images/compare_core_a_to_g.png" width="800" align="center">}}
 
